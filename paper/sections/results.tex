@@ -1,0 +1,56 @@
+\section{Evaluation and Early Results}
+\label{sec:results}
+
+A natural next step once the system was built was evaluating whether or not Hindsight was actually useful. This section walks through where the evaluation started, how a public benchmark was adapted to a system that works in the background, and a first comparison against an agent working alone.
+
+\subsection{Starting with synthetic tasks}
+
+The first tasks were synthetic projects given to the agents with simple evolving requirements, like an expense log that had to adjust to show the purchases behind its totals. This proved not to be a great evaluation, as the requirement changes were too small to need a real redesign, and bugs in the tasks and the system's own pipeline muddied the results.
+
+\subsection{Adapting SlopCodeBench}
+
+SlopCodeBench~\cite{orlanski2026slopcode} became the main benchmark because of how closely it matches the problem. Across 36 problems and 196 checkpoints, an agent builds a program and then keeps extending its own code as the specification evolves. Hidden tests grade every checkpoint, and quality is scored alongside. Fitting a background system into it still forced a few choices:
+
+\begin{itemize}[nosep]
+  \item \textbf{One conversation.} The agent keeps one conversation across checkpoints, as in a real session, where the benchmark's authors reset it each time. Scores can't be compared with published leaderboards.
+  \item \textbf{Requests on the clock.} Benchmarks assume the next request can arrive whenever the agent finishes. Here the next specification arrives 60 seconds after the last round, like a user who doesn't wait for designs. After the last checkpoint, the runner waits up to 45 minutes for a design that is still running.
+  \item \textbf{Designs land mid-turn.} A small plugin in the agent's box delivers designs into the running turn. A simulated user agrees to whatever the agent recommends, which says nothing about real users.
+  \item \textbf{What the scores reward.} Erosion is the share of the code's complexity packed into functions that are already too complex, and verbosity is the share that is duplicated or flagged as redundant. Adding tests alone moved verbosity from .28 to .14 on unchanged code, so both are scored without test files, on the final code at the last checkpoint, alongside lines of code and the strict pass rate on hidden tests. Hidden tests reward behavior, while Hindsight aims at structure, so a good redesign may not move them at all.
+\end{itemize}
+
+\subsection{Comparing three setups}
+
+All 36 tasks ran once in each of three setups: the agent building one checkpoint at a time (one by one), the same with Hindsight, and the agent given every checkpoint's specification at once, from an empty folder, without Hindsight (all at once). The last is a ceiling check: if Hindsight works by recovering what knowing the future would give, an agent that knows everything up front should do at least as well. Every role, from the main agent to the critics, used DeepSeek V4.1 Flash, and each redesign had three workers: two of the auditor's directions and the open worker.
+
+By the last checkpoint, Hindsight lowered erosion and verbosity (Table~\ref{tab:compare}). Its code was less eroded than one by one on 25 of 36 tasks (sign test $p = .029$) and than all at once on 27 ($p = .004$), and verbosity split the same way. Hidden tests barely moved. Of 72 background runs, 68 delivered a design, and the background cost about as much again as the main agent.
+
+Knowing everything up front didn't help. All at once wrote the least code but was no cleaner than one by one and passed slightly fewer tests. This echoes FeatureLoop~\cite{feng2026featureloop}: being given every requirement at the start is not the same as building well, and a design that arrives partway, to an agent that has already worked through the problem, may be a better moment to step in.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}l c c c@{}}
+    \toprule
+    & \textbf{One by one} & \textbf{Hindsight} & \textbf{All at once} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{Benchmark scores, median at the last checkpoint}} \\
+    Erosion $\downarrow$          & .759  & .674  & .758  \\
+    Verbosity $\downarrow$        & .448  & .354  & .467  \\
+    Lines of code                 & 2,489 & 2,323 & 1,806 \\
+    Strict pass rate $\uparrow$   & .916  & .930  & .913  \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{LLM judge, mean rating out of 10}} \\
+    Readability $\uparrow$        & 4.81 & 4.94 & 5.25 \\
+    Extensibility $\uparrow$      & 3.53 & 3.86 & 4.36 \\
+    Modularity $\uparrow$         & 3.39 & 3.75 & 4.50 \\
+    Simplicity $\uparrow$         & 3.39 & 3.58 & 3.92 \\
+    Robustness $\uparrow$         & 5.61 & 5.94 & 5.94 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The three setups on 36 SlopCodeBench tasks, one run each. Benchmark scores leave out test files. The judge, Claude Opus 5.5, rated the final source code blind to the setup.}
+  \label{tab:compare}
+\end{table}
+
+Erosion is only one way to measure structure, so an LLM judge, Claude Opus 5.5, also rated the final code on readability, extensibility, modularity, simplicity and robustness, blind to the setup and without test files~\cite{zheng2023judging}. It rated Hindsight above one by one in every category, clearly on extensibility (better on 13 tasks, worse on 3, $p = .021$) and modularity (15 to 5, $p = .041$). But it rated all at once highest, the opposite of erosion, and preferred it to Hindsight on modularity (19 to 6). Judges also disagree with each other. A first judge, GPT-6.1-terra, couldn't separate Hindsight from one by one, and the two gave the same verdict on only 21 of 36 tasks. Which code counts as better structured depends on what is asked.
+
+These results are early. Each setup ran once per task, and identical runs of the same agent can differ about as much as most of these per-task differences. The sign tests are exploratory, the judge was added after the first judge's results and ran once, every role used the same model, and the simulated user always agreed. A second run of each setup would show whether the 25 to 11 holds.

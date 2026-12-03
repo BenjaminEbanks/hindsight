@@ -1,0 +1,70 @@
+\section{Methodology}
+\label{sec:method}
+
+The whole design comes down to one question: How should tasks be divided between the main agent and the background agents? Each is good at something the other can't do. The main agent knows the latest code, has learned the project's quirks and can talk to the user, but it built the code one request at a time and may be anchored on its early decisions. Background workers can try several structures in parallel, with nothing to protect, but they fall behind the conversation and can't ask the user questions. So the workers are given the full context up to that point, which lets them come in with a fresh perspective, and the judgment is left to the main agent and the user. That is why a design can be sent even when it is trailing behind the main conversation, since the main agent can reconcile it, and why a design only has to be worth reading, not ready to merge. The bar is still high: workers are prompted to come up with a better design, and several gates stop a bad or useless design from coming through. Ultimately, though, the main agent should think through what the background workers have given it and reach the final verdict with input and feedback from the user.
+
+Figure~\ref{fig:arch} shows how the pieces fit together. The user talks to the main agent in OpenCode as usual. A small plugin inside OpenCode is the bridge to Hindsight: it forwards each message to the coordinator and brings designs back. The coordinator runs on the user's machine, or in a Sailbox, and runs the detector, the workers and the council. It keeps its records in a local database and serves a read-only dashboard of what it is doing. Each worker runs in its own Sailbox, and every model call goes to one model provider. Figure~\ref{fig:flow} shows the four stages, and each section below explains what a stage does and how it got there.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig_arch.pdf}
+  \caption{The parts of the system. The plugin forwards events from the user's session to the coordinator and brings designs back. The coordinator starts a Sailbox for each worker, and every role calls the same model provider.}
+  \label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig_flow.pdf}
+  \caption{The four stages of the system. Text under a box shows where a run can stop and where new requests reach a worker.}
+  \label{fig:flow}
+\end{figure}
+
+\subsection{Stage 1: Monitoring and detection}
+
+The user works with the main agent as usual. The plugin forwards each message to the coordinator the moment it arrives, and the coordinator snapshots the folder to a private repository kept apart from the user's git history. The plugin never makes the session wait.
+
+The harder problem is deciding when to act. One early design was an edge-case gate: models proposed edge cases the code might fail, ran them as real tests, and started the workers if any failed, which gave a trigger and a measurable target in one. The catch is that it's always possible to find an edge case. On a synthetic task designed to need no redesign, it delivered 17 nudges in 18 turns. It also pointed workers at problems a model had imagined instead of problems the user had, so it was dropped.
+
+The opposite approach failed too. Another trigger asked the model whether it would build the code differently knowing everything, and it answered no on all 14 reviews across four benchmark tasks. Most of those requests added features without contradicting anything, and the code already worked. The current detector asks something narrower: does the latest request change or reverse something an earlier request specified, or something the code was built around (Figure~\ref{fig:request})? Purely additive requests count as no, and when unsure it answers yes. On a live run it said yes on 14 of 40 reviews, although a more robust evaluation would need a labeled set of ``redesign moments.''
+
+The detector runs as soon as a message arrives, against the code as it was before the turn, so workers start a whole turn earlier, from code the main agent hasn't yet bent to the new request. Each session runs only one background cycle at a time, since a second run would mostly repeat the first, so detection pauses during a run. When the run ends, the detector is asked once more about the messages it didn't see.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig_request.pdf}
+  \caption{An illustrative example of a request that changes something the code was built around. The background starts while the session carries on. Messages are shortened from \code{execution_server}, a task from a public coding benchmark in which an agent builds a small web API for running code, and the directions are the ones the auditor named on that task.}
+  \label{fig:request}
+\end{figure}
+
+\subsection{Stage 2: Exploration}
+
+After a yes, an auditor names 2 to 5 directions a strong engineer would seriously consider if starting over. One worker builds each direction, starting from the code as it was when the change was asked for. One more gets an open brief: nobody has picked a direction for it, and it starts from the session's first code with every request known, which is the closest thing to starting over. Each worker runs in its own Sailbox, a persistent Linux virtual machine billed for what it uses and free while asleep, with its own copy of the code. A worker can edit and run anything without going near the user's repository. Workers see the user's messages word for word, but not the main agent's replies, so they aren't anchored on its early choices.
+
+An earlier version used six fixed personas, such as a clean rewriter and a minimalist surgeon. They shared a step saying that leaving correct code alone was a useful result, and in one comparison 28 of 45 designs changed no real code. Now a worker has to restructure (``Handing back the same structure with a few fixes is not a result'') and has to say what its design makes better and what it costs. Letting the auditor set the number of workers means the team size follows the problem, though in practice it usually names close to the maximum.
+
+Long-running workers raise the question of how to keep up with a conversation that doesn't stop. A small plugin in each box delivers new user messages to the running worker, which reads them before finishing.
+
+Workers started with a 45-minute limit, which kept runs feasible on complex tasks but meant a design arrived several requests after the change that prompted it. The limit is now 5 minutes by default, so a design can arrive about one turn after the change. The evaluation used 15, because in early runs workers often reasoned for about four minutes before writing anything. Turning their reasoning effort down to low also stopped them from spending the whole limit thinking. Like the team size, this is a knob that could be set by the user, depending on cost and time. Code present at the limit is kept and labeled unfinished. One check follows, using no model: a design has to change real product code, comparing Python by its syntax tree, because some designs only touched docstrings and config files.
+
+\subsection{Stage 3: Review}
+
+With several designs and no test that can say which structure is best, the review borrows the shape of Karpathy's llm-council~\cite{karpathy2025council}. Three critics, with the lenses requirements auditor, simplicity advocate and scope examiner, read the user's messages, the current code and each anonymized design. A chairman then picks one design to build on, or decides nothing is worth sending. It doesn't merge designs, because different structures rarely combine, but it lists what to change in the chosen design, which can include specific ideas borrowed from the others. A final worker starts with that design in place, with every other design copied into its box, and makes those changes. Testing found that giving the final worker a design to build from, rather than asking it to redesign from a written plan, led to a better final design and better retained the workers' ideas. It ends by writing a report: what it built, why it is better, what it tested, what it assumed, and which messages it accounted for.
+
+Nothing re-tests the design before it goes out. An earlier version ran the tests one last time, and an early hard merge produced 48 false conflicts out of 48 proposals. Both were dropped. A test can fail only because it was tied to the old structure, which the main agent can tell, and filtering designs on tests hides exactly the failures an evaluation should see.
+
+\subsection{Stage 4: Delivery and decision}
+
+As soon as a design is ready, a message reaches the main agent, even in the middle of a turn: OpenCode slips it in between two steps, marked as coming from Hindsight, not the user. The user gets a toast (Figure~\ref{fig:delivery}). The message is short: what changed in the final worker's words, labeled unverified, the messages the design didn't see, and where to find it. The design itself sits in a folder outside the project, with its code, the report and the diff. Earlier versions put the diff in the message, and a large diff crowded out the work.
+
+Delivery didn't start out this way. At first, a design needed a clean rebase and a test flip, then went straight to the user, all or nothing. Thinking through the relationship between the user, the main agent and the background system changed that. The main session doesn't wait, so suggestions will lag, which makes a strict, perfectly current patch the wrong thing to aim for, and the agent that has been in the code all along is the right reviewer.
+
+The main agent reads, runs and compares the design with its own tools, then recommends all of it, part of it, only its ideas, or none, and the user decides. The message asks the agent to change no code until the user agrees. Nothing in Hindsight writes to the user's project. An earlier adoption tool took a backup, ran tests and offered undo, but the agent often wanted only some of a design's ideas, written its own way, so now it makes the edits itself. Afterwards, the final worker's box goes to sleep, and the main agent can wake it to ask the worker that built the design about it.
+
+In the demo in Figure~\ref{fig:delivery}, the agent ran the design's 35 tests and took five of its ideas, including case-insensitive file extensions, a change it said ``reverses my earlier lowercase-only choice.'' It turned down four, and caught a bug in one of them: the design's wildcards always matched as little as possible, so a pattern like \texttt{import \$MOD} captured a single character.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig_delivery.pdf}
+  \caption{A design comes back. The main agent gets a short message pointing to the design folder, and the user gets a toast. Messages are shortened from a recorded demo in the OpenCode desktop app, in which the agent built a small tool that scans code for rule matches. The user's messages in the demo were sent on a timer, so the go-ahead arrived before the agent had made a recommendation.}
+  \label{fig:delivery}
+\end{figure}

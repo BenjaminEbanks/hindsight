@@ -1,0 +1,107 @@
+# Second judge: Claude Opus 5.5 (anthropic/claude-opus-5.5 on Ornn), pass 1 only.
+# Ornn credits ran out after pass 1 and 12 pass-2 ratings. xjq/hindsight pass 1 is from a
+# Claude Code subagent given the identical prompt (the API reply was malformed JSON).
+
+108 codebases rated, 36 tasks with pass 1 in all setups
+
+Judge's disagreement with itself (|pass 1 - pass 2|, 12 codebases):
+  overall       mean 0.08  same 92%  within 1 point 100%
+  readability   mean 0.08  same 92%  within 1 point 100%
+  extensibility mean 0.17  same 83%  within 1 point 100%
+  modularity    mean 0.33  same 67%  within 1 point 100%
+  simplicity    mean 0.33  same 67%  within 1 point 100%
+  robustness    mean 0.00  same 100%  within 1 point 100%
+
+Mean rating (1-10, higher is better), over pass 1 and all tasks:
+         overall   readability extensibility    modularity    simplicity    robustness
+  With Hindsight           4.58          4.94          3.86          3.75          3.58          5.94
+  Alone                    4.22          4.81          3.53          3.39          3.39          5.61
+  All at once              5.06          5.25          4.36          4.50          3.92          5.94
+
+With Hindsight against Alone, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall       14 /  3 / 19  median +0.00  p 0.013  clear 14 / 3
+  readability   12 /  7 / 17  median +0.00  p 0.359  clear 12 / 7
+  extensibility 13 /  3 / 20  median +0.00  p 0.021  clear 13 / 3
+  modularity    15 /  5 / 16  median +0.00  p 0.041  clear 15 / 5
+  simplicity    10 /  7 / 19  median +0.00  p 0.629  clear 10 / 7
+  robustness    12 /  4 / 20  median +0.00  p 0.077  clear 12 / 4
+
+With Hindsight against All at once, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall        7 / 15 / 14  median +0.00  p 0.134  clear 7 / 15
+  readability   10 / 13 / 13  median +0.00  p 0.678  clear 10 / 13
+  extensibility  5 / 15 / 16  median +0.00  p 0.041  clear 5 / 15
+  modularity     6 / 19 / 11  median -1.00  p 0.015  clear 6 / 19
+  simplicity     4 / 14 / 18  median +0.00  p 0.031  clear 4 / 14
+  robustness    15 /  7 / 14  median +0.00  p 0.134  clear 15 / 7
+
+All at once against Alone, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall       19 /  2 / 15  median +1.00  p 0.000  clear 19 / 2
+  readability   13 /  7 / 16  median +0.00  p 0.263  clear 13 / 7
+  extensibility 19 /  1 / 16  median +1.00  p 0.000  clear 19 / 1
+  modularity    23 /  1 / 12  median +1.00  p 0.000  clear 23 / 1
+  simplicity    15 /  5 / 16  median +0.00  p 0.041  clear 15 / 5
+  robustness    12 / 11 / 13  median +0.00  p 1.000  clear 12 / 11
+
+Agreement with SlopCodeBench's scores over 108 codebases (Spearman; negative means the judge rates lower-erosion code higher):
+  overall vs erosion           -0.62
+  overall vs verbosity         -0.14
+  overall vs strict_pass_rate  +0.12
+
+Agreement with the judge in ratings over 108 codebases:
+  overall       Spearman +0.70  mean gap 0.85  mean here 4.62 there 3.81
+  readability   Spearman +0.84  mean gap 0.56  mean here 5.00 there 5.48
+  extensibility Spearman +0.79  mean gap 0.44  mean here 3.92 there 3.65
+  modularity    Spearman +0.84  mean gap 0.44  mean here 3.88 there 4.00
+  simplicity    Spearman +0.83  mean gap 0.45  mean here 3.63 there 3.58
+  robustness    Spearman +0.62  mean gap 2.94  mean here 5.83 there 2.90
+  With Hindsight vs Alone: same verdict on overall in 21 of 36 tasks
+  With Hindsight vs All at once: same verdict on overall in 21 of 36 tasks
+  All at once vs Alone: same verdict on overall in 22 of 36 tasks
+
+
+# For comparison: the GPT judge (gpt-6.1-terra), pass 1 only
+
+108 codebases rated, 36 tasks with pass 1 in all setups
+
+Judge's disagreement with itself (|pass 1 - pass 2|, 108 codebases):
+  overall       mean 0.10  same 90%  within 1 point 100%
+  readability   mean 0.25  same 77%  within 1 point 98%
+  extensibility mean 0.20  same 80%  within 1 point 100%
+  modularity    mean 0.30  same 70%  within 1 point 100%
+  simplicity    mean 0.23  same 78%  within 1 point 99%
+  robustness    mean 0.20  same 80%  within 1 point 100%
+
+Mean rating (1-10, higher is better), over pass 1 and all tasks:
+         overall   readability extensibility    modularity    simplicity    robustness
+  With Hindsight           3.69          5.36          3.56          3.89          3.50          2.92
+  Alone                    3.67          5.31          3.39          3.69          3.42          2.92
+  All at once              4.06          5.78          4.00          4.42          3.83          2.86
+
+With Hindsight against Alone, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall        5 /  4 / 27  median +0.00  p 1.000  clear 5 / 4
+  readability    7 /  5 / 24  median +0.00  p 0.774  clear 7 / 5
+  extensibility  8 /  2 / 26  median +0.00  p 0.109  clear 8 / 2
+  modularity    10 /  3 / 23  median +0.00  p 0.092  clear 10 / 3
+  simplicity     9 /  6 / 21  median +0.00  p 0.607  clear 9 / 6
+  robustness     5 /  5 / 26  median +0.00  p 1.000  clear 5 / 5
+
+With Hindsight against All at once, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall        3 / 11 / 22  median +0.00  p 0.057  clear 3 / 11
+  readability    3 / 14 / 19  median +0.00  p 0.013  clear 3 / 14
+  extensibility  3 / 15 / 18  median +0.00  p 0.008  clear 3 / 15
+  modularity     5 / 16 / 15  median +0.00  p 0.027  clear 5 / 16
+  simplicity     5 / 16 / 15  median +0.00  p 0.027  clear 5 / 16
+  robustness     9 /  6 / 21  median +0.00  p 0.607  clear 9 / 6
+
+All at once against Alone, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall       11 /  2 / 23  median +0.00  p 0.022  clear 11 / 2
+  readability   15 /  3 / 18  median +0.00  p 0.008  clear 15 / 3
+  extensibility 18 /  2 / 16  median +0.50  p 0.000  clear 18 / 2
+  modularity    20 /  3 / 13  median +1.00  p 0.000  clear 20 / 3
+  simplicity    20 /  6 / 10  median +1.00  p 0.009  clear 20 / 6
+  robustness     8 / 10 / 18  median +0.00  p 0.815  clear 8 / 10
+
+Agreement with SlopCodeBench's scores over 108 codebases (Spearman; negative means the judge rates lower-erosion code higher):
+  overall vs erosion           -0.36
+  overall vs verbosity         -0.01
+  overall vs strict_pass_rate  +0.17

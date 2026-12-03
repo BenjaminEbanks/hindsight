@@ -1,0 +1,23 @@
+lane,label,start_s,end_s,state
+main,Round 1,0.0,98.4,
+main,Round 2,199.6,224.6,
+main,Round 3,315.0,419.4,
+main,Round 4,509.7,640.3,
+main,Round 5,670.6,807.5,
+main,Round 6,822.8,1176.4,
+main,Round 7,1266.8,1329.6,
+detect,design_review,199.7,207.4,no
+detect,design_review,315.1,322.5,yes
+review,design_directions,322.6,355.3,
+review,council_critique,464.0,469.4,
+review,council_critique,464.0,469.4,
+review,council_critique,464.0,471.5,
+review,council_chairman,471.5,484.7,
+detect,design_review,670.7,700.3,no
+detect,design_review,822.9,876.2,no
+detect,design_review,1266.9,1280.3,no
+worker,direction_1,355.3,462.2,done
+worker,direction_2,355.3,453.0,done
+worker,open_redesign,355.3,462.1,done
+final,council_synthesis,484.7,656.5,done
+delivery,nudge,658.3,658.3,
