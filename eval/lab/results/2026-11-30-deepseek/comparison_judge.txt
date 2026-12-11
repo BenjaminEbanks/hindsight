@@ -1,0 +1,44 @@
+108 codebases rated, 36 tasks with both passes in all setups
+
+Judge's disagreement with itself (|pass 1 - pass 2|):
+  overall       mean 0.10  same 90%  within 1 point 100%
+  readability   mean 0.25  same 77%  within 1 point 98%
+  extensibility mean 0.20  same 80%  within 1 point 100%
+  modularity    mean 0.30  same 70%  within 1 point 100%
+  simplicity    mean 0.23  same 78%  within 1 point 99%
+  robustness    mean 0.20  same 80%  within 1 point 100%
+
+Mean rating (1-10, higher is better), over both passes and all tasks:
+         overall   readability extensibility    modularity    simplicity    robustness
+  With Hindsight           3.75          5.44          3.60          3.83          3.56          2.89
+  Alone                    3.67          5.33          3.40          3.72          3.40          2.83
+  All at once              4.07          5.74          3.94          4.36          3.81          2.86
+
+With Hindsight against Alone, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall       11 /  6 / 19  median +0.00  p 0.332  clear 11 / 6
+  readability   13 /  6 / 17  median +0.00  p 0.167  clear 13 / 6
+  extensibility 11 /  3 / 22  median +0.00  p 0.057  clear 11 / 3
+  modularity     9 /  4 / 23  median +0.00  p 0.267  clear 9 / 4
+  simplicity    11 /  6 / 19  median +0.00  p 0.332  clear 11 / 6
+  robustness    11 /  7 / 18  median +0.00  p 0.481  clear 11 / 7
+
+With Hindsight against All at once, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall        6 / 13 / 17  median +0.00  p 0.167  clear 6 / 13
+  readability    7 / 14 / 15  median +0.00  p 0.189  clear 7 / 14
+  extensibility  6 / 16 / 14  median +0.00  p 0.052  clear 6 / 16
+  modularity     8 / 19 /  9  median -0.50  p 0.052  clear 8 / 19
+  simplicity     8 / 19 /  9  median -0.50  p 0.052  clear 8 / 19
+  robustness    12 /  8 / 16  median +0.00  p 0.503  clear 12 / 8
+
+All at once against Alone, per task (better / worse / tie, median difference, sign test p; 'clear' = beyond the judge's own disagreement):
+  overall       13 /  5 / 18  median +0.00  p 0.096  clear 13 / 5
+  readability   17 /  4 / 15  median +0.00  p 0.007  clear 17 / 4
+  extensibility 20 /  2 / 14  median +0.50  p 0.000  clear 20 / 2
+  modularity    23 /  6 /  7  median +0.50  p 0.002  clear 23 / 6
+  simplicity    22 /  6 /  8  median +0.50  p 0.004  clear 22 / 6
+  robustness    11 / 12 / 13  median +0.00  p 1.000  clear 11 / 12
+
+Agreement with SlopCodeBench's scores over 108 codebases (Spearman; negative means the judge rates lower-erosion code higher):
+  overall vs erosion           -0.35
+  overall vs verbosity         +0.01
+  overall vs strict_pass_rate  +0.20

@@ -1,0 +1,17 @@
+36 tasks, last round. Medians:
+  erosion   all-at-once 0.758  hindsight 0.674  alone 0.759
+  verbosity all-at-once 0.467  hindsight 0.354  alone 0.448
+  strict    all-at-once 0.913  hindsight 0.930  alone 0.916
+  loc       all-at-once 1806.000  hindsight 2323.000  alone 2488.500
+hs vs alone:
+   erosion   hs better 25 / worse 11 / tie 0  median diff -0.038  sign p 0.029
+   verbosity hs better 25 / worse 11 / tie 0  median diff -0.052  sign p 0.029
+   strict    hs better 15 / worse 18 / tie 3  median diff -0.003  sign p 0.728
+once vs alone:
+   erosion   once better 19 / worse 17 / tie 0  median diff -0.003  sign p 0.868
+   verbosity once better 16 / worse 20 / tie 0  median diff +0.009  sign p 0.618
+   strict    once better 11 / worse 22 / tie 3  median diff -0.012  sign p 0.080
+hs vs once:
+   erosion   hs better 27 / worse 9 / tie 0  median diff -0.039  sign p 0.004
+   verbosity hs better 27 / worse 9 / tie 0  median diff -0.065  sign p 0.004
+   strict    hs better 18 / worse 13 / tie 5  median diff +0.003  sign p 0.473
